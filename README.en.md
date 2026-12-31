@@ -15,7 +15,7 @@ The vocoders and protocols come from [OpenDMR](https://github.com/va3bpf/OpenDMR
 - **Voice, receive and transmit:** NFM, FM, DMR, P25, YSF, NXDN48, NXDN96, D-STAR, M17, AM, USB, LSB
 - **Three channels on one screen:** A is the main one, B has its own PTT, C stands by; one key moves them round
 - **Who is calling:** callsign, name and country, from an ID list stored in the radio
-- **Broadcast radio:** FM with station names and text, long, medium and short wave. LSB and USB there need an SSB patch for the SI4732, which does not come with Myna; write it on the **Radio stations** page
+- **Broadcast radio:** FM with station names and text, long, medium and short wave. LSB and USB there need an SSB patch for the SI4732, which does not come with Myna: download [patch_init.h](https://github.com/pu2clr/SI4735/blob/master/src/patch_init.h) (**Download raw file**) and open it in the programming software, page **Radio stations**
 - **APRS:** the stations heard, their distance and bearing; your position sent by PTT or at an interval (off by default)
 - **Amateur satellites:** passes of 17 satellites, their track across the sky, Doppler correction
 - **GPS, clock, spectrum, scanning, CTCSS, zones, contacts**
