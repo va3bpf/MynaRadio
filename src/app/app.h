@@ -94,10 +94,10 @@ struct talk {
     uint32_t src, dst; bool group; uint16_t cc;                /* who calls whom */
     uint16_t power;                                           /* mW, 0: the amplifier stays off */
     uint16_t drive, test_drive;                               /* the amplifier's in this talk; for tests: this instead */
-    uint8_t from;                                             /* 0 the microphone, 1 a made-up voice, from 3 on a tone of that times 125 Hz, for tests */
+    uint8_t from;                                             /* 0 the microphone, 1 a made-up voice, 2 the same through the automatic level (both as loud as `gain` says, 2 is usual), from 3 on a tone of that times 125 Hz, for tests */
     uint32_t bursts, frames, starved, lost, encode, longest;  /* lost: ADC blocks; encode: clocks for the last voice frame, the most */
     uint32_t stack;                                           /* words its task never used */
-    float gain, rms, peak;                                    /* the microphone's, and what the encoder got, 32767 is full */
+    float gain, level, rms, peak;                             /* the microphone's, the automatic one after it, and what the encoder got, 32767 is full */
 };
 extern struct talk talk;
 bool talk_begin(uint32_t hz, uint32_t keys, uint32_t ms, int mode, uint32_t dhz);      /* keys: goes on while one of them is down; 0: until talk.stop. mode: a VFO's; dhz: FM's tone, tenths of a Hz */

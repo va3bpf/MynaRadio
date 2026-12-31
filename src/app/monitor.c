@@ -371,7 +371,7 @@ static const char *run(const struct con *k, int c, char **v, uint32_t *baud) {
         out(k, "stack_left talk %lu", (unsigned long)talk.stack);
         out(k, "power_mw %u drive %u", talk.power, talk.drive);
         out(k, "state %d bursts %lu frames %lu starved %lu lost %lu", talk.state, (unsigned long)talk.bursts, (unsigned long)talk.frames, (unsigned long)talk.starved, (unsigned long)talk.lost);
-        out(k, "encode_us %lu step_max_ns %lu rms %d peak %d shared %u", (unsigned long)(talk.longest / CPU_MHZ), (unsigned long)(tx.longest * 1000 / CPU_MHZ), (int)talk.rms, (int)talk.peak,
+        out(k, "encode_us %lu step_max_ns %lu rms %d peak %d level %d shared %u", (unsigned long)(talk.longest / CPU_MHZ), (unsigned long)(tx.longest * 1000 / CPU_MHZ), (int)talk.rms, (int)talk.peak, (int)(talk.level * 100),
             (unsigned)((uint32_t)&_shared_end - (uint32_t)&_sbss));
         return 0;
     }
