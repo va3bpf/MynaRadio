@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "about": "The one place where the codeplug's format is defined. tools/codeplug/gen.py makes src/codeplug/cp_format.h and cps/js/format.js of it. Rules: records are counted from 1, and 0 in a reference is none. 0 in a field is its default. bias 1: the value is stored plus 1, so that 0 can be the default. A table's number, a record's size, a field's place and an enum's numbers never change and are never used again for something else; new fields go into `spare`.",
+  "base": 65536,
+  "sectors": 64,
+  "enums": {
+    "mode": ["none", "nfm", "fm", "dmr", null, "p25", "ysf", "nxdn48", "nxdn96", "dstar", "m17", "am", "usb", "lsb"],
+    "step": ["default", "2.5", "5", "6.25", "10", "12.5", "20", "25", "50", "100", "0.01", "0.1", "1"],
+    "contact_kind": ["empty", "group", "private", "all", "callsign"],
+    "admit": ["default", "always", "free", "colour"],
+    "path": ["default", "repeater", "direct", "direct_slots"],
+    "ysf_width": ["default", "narrow", "wide"],
+    "reflector_kind": ["empty", "dstar_repeater", "dstar_reflector", "ysf_reflector", "m17_reflector"],
+    "band": ["empty", "fm", "am", "usb", "lsb"],
+    "off_on": ["default", "off", "on"]
+  },
+  "tables": [
+    {"id": 1, "name": "channel", "size": 64, "count": 1000, "fields": [
+      ["name", "text", 24], ["rx_hz", "u32"], ["tx_hz", "u32"], ["mode", "u8", {"enum": "mode"}], ["power", "u8"],
+      ["flags", "u16", {"bits": ["rx_only", "scan_skip", "busy_lock", "vox"]}],
+      ["step", "u8", {"enum": "step"}], ["squelch", "u8", {"bias": 1}], ["tot_15s", "u8"], ["station", "u8", {"ref": "station"}],
+      ["rx_tone", "tone"], ["tx_tone", "tone"], ["contact", "u16", {"ref": "contact"}], ["rx_group", "u8", {"ref": "rx_group"}], ["scan_list", "u8", {"ref": "scan_list"}],
+      ["own", "variant", 12, {"by": "mode", "of": {
+        "fm": {"modes": ["nfm", "fm"], "fields": [["tail", "u8", {"enum": "off_on"}]]},
+        "dmr": {"modes": ["dmr"], "fields": [["colour", "u8", {"bias": 1}], ["slot", "u8"], ["admit", "u8", {"enum": "admit"}], ["path", "u8", {"enum": "path"}]]},
+        "p25": {"modes": ["p25"], "fields": [["nac", "u16", {"bias": 1}]]},
+        "ysf": {"modes": ["ysf"], "fields": [["dgid_rx", "u8"], ["dgid_tx", "u8"], ["width", "u8", {"enum": "ysf_width"}], ["reflector", "u8", {"ref": "reflector"}]]},
+        "nxdn": {"modes": ["nxdn48", "nxdn96"], "fields": [["ran", "u8", {"bias": 1}]]},
+        "dstar": {"modes": ["dstar"], "fields": [["reflector", "u8", {"ref": "reflector"}], ["path", "u8", {"enum": "path"}]]},
+        "m17": {"modes": ["m17"], "fields": [["can", "u8", {"bias": 1}], ["reflector", "u8", {"ref": "reflector"}]]}}}],
+      ["spare", "raw", 4]]},
+    {"id": 2, "name": "contact", "size": 48, "count": 1000, "fields": [
+      ["name", "text", 24], ["call", "text", 12], ["number", "u32"], ["kind", "u8", {"enum": "contact_kind"}], ["slot", "u8"],
+      ["modes", "u16", {"bits": "mode"}], ["spare", "raw", 4]]},
+    {"id": 3, "name": "zone", "size": 224, "count": 128, "fields": [
+      ["name", "text", 24], ["channels", "u16", 96, {"ref": "channel"}], ["spare", "raw", 8]]},
+    {"id": 4, "name": "rx_group", "size": 96, "count": 80, "fields": [
+      ["name", "text", 24], ["contacts", "u16", 32, {"ref": "contact"}], ["spare", "raw", 8]]},
+    {"id": 5, "name": "scan_list", "size": 96, "count": 40, "fields": [
+      ["name", "text", 24], ["channels", "u16", 32, {"ref": "channel"}], ["priority", "u16", {"ref": "channel"}], ["hold_100ms", "u8"], ["spare", "raw", 5]]},
+    {"id": 6, "name": "station", "size": 64, "count": 8, "fields": [
+      ["name", "text", 24], ["call", "text", 12], ["dmr_id", "u32"], ["nxdn_id", "u16"], ["ssid", "u8"], ["spare1", "raw", 1], ["suffix", "text", 4], ["spare", "raw", 16]]},
+    {"id": 7, "name": "reflector", "size": 48, "count": 120, "fields": [
+      ["name", "text", 24], ["call", "text", 12], ["kind", "u8", {"enum": "reflector_kind"}], ["module", "text", 1], ["spare", "raw", 10]]},
+    {"id": 8, "name": "aprs", "size": 64, "count": 8, "fields": [
+      ["name", "text", 24], ["hz", "u32"], ["path", "text", 24], ["symbol", "text", 2], ["interval_s", "u16"], ["station", "u8", {"ref": "station"}], ["spare", "raw", 7]]},
+    {"id": 9, "name": "broadcast", "size": 32, "count": 100, "fields": [
+      ["name", "text", 24], ["hz", "u32"], ["band", "u8", {"enum": "band"}], ["spare", "raw", 3]]},
+    {"id": 10, "name": "message", "size": 128, "count": 30, "fields": [["text", "text", 128]]}
+  ],
+  "settings": {"id": 11, "keys": [
+    [1, "volume", "u8"], [2, "light_s", "u8"], [3, "brightness", "u8"], [4, "beep", "u8"], [5, "language", "text", 8],
+    [6, "squelch", "u8"], [7, "tot_15s", "u8"], [8, "power", "u8"], [9, "step", "u8"], [10, "station", "u8"],
+    [11, "vox", "u8"], [12, "mic_gain", "u8"], [13, "keys", "raw", 32], [14, "colours", "raw", 24], [15, "aprs", "u8"], [16, "muted", "u8"], [17, "moved", "u8"], [18, "writing", "u8"],
+    [19, "utc_15min", "u8"], [20, "gps", "u8"], [21, "place", "raw", 8], [22, "radio_hz", "u32"], [23, "radio_bands", "raw", 88]
+  ]}
+}

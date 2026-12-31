@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- Myna CPS, the BT-9000's programming software. Copyright (C) 2026 Junqiang Shi, VA3BPF / BG8AM. Opened from the disk in Chrome or Edge; nothing to install. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Myna CPS</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img class="brand-mark" src="icon.svg" alt=""><span data-t="title"></span></div>
+  <div class="group">
+    <button id="new" class="ghost" data-icon="new"><span data-t="new"></span></button>
+    <button id="open" class="ghost" data-icon="open"><span data-t="open"></span></button>
+    <button id="save" class="ghost" data-icon="save"><span data-t="save"></span></button>
+    <button id="csv" class="ghost" data-icon="table"><span>CSV</span></button>
+  </div>
+  <div class="group">
+    <button id="connect" data-icon="plug"><span data-t="connect"></span></button>
+    <button id="read" data-icon="download"><span data-t="read"></span></button>
+    <button id="write" class="primary" data-icon="upload"><span data-t="write"></span></button>
+  </div>
+  <div class="group"><select id="language" title="Language / 语言"></select></div>
+  <input type="file" id="file" accept=".bt9000" hidden>
+</header>
+<div class="statusbar">
+  <span class="dot" id="dot"></span><span id="status"></span>
+  <div class="progress" id="progress" hidden><div></div></div>
+  <span id="unsaved"></span>
+</div>
+<div class="layout"><nav class="sidebar" id="nav"></nav><main id="content"></main></div>
+<div id="toast" role="status" hidden></div>
+<script src="js/format.js"></script>
+<script src="js/data.js"></script>
+<script src="js/texts.js"></script>
+<script src="js/model.js"></script>
+<script src="js/link.js"></script>
+<script src="js/res.js"></script>
+<script src="js/ids.js"></script>
+<script src="js/flasher.js"></script>
+<script src="js/flash.js"></script>
+<script src="js/csv.js"></script>
+<script src="js/dom.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/more.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

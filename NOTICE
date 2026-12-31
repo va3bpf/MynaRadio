@@ -1,0 +1,26 @@
+Where the parts of Myna come from. The licence texts are in licenses/.
+
+Part                                          From                                                     Licence
+--------------------------------------------  -------------------------------------------------------  --------------------
+src/dmr/dmr_l2, crc; src/modes (decoders,     OpenDMR (github.com/va3bpf/OpenDMR), by the same author  LICENSE
+  encoders); src/ui/fonts/icons.c
+src/dmr/ambe*                                 the same author's dmr-vocoder; the decoding of the       LICENSE; mbelib's
+                                              parameters and the tables come from mbelib               parts ISC
+src/modes/imbe*                               the same; parameters and tables from mbelib              LICENSE; ISC
+src/modes/p25_frame.c                         positions within the frame from DSD                      LICENSE; ISC
+src/freertos                                  FreeRTOS V11.1.0, unchanged                              MIT
+src/ui/fonts/roboto*                          made from Roboto Condensed                               SIL OFL 1.1
+src/ui/fonts/saira*                           made from Saira                                          SIL OFL 1.1
+cps/js/fonts.js                               made from Noto Sans SC and Roboto Condensed              SIL OFL 1.1
+src/ui/land.h                                 Natural Earth's land                                     public domain
+
+Facts about the hardware (pins, the bootloader's protocol, the values the stock firmware starts the BK4829 with) were
+learned from the documents and sources of Ferrite (github.com/FerriteFW/ferrite, Copyright 2026 Alex Harvey, PolyForm
+Noncommercial 1.0.0) and checked on a radio. The code here was written anew.
+
+Not in this repository, and downloaded by its tools: the lists of DMR and NXDN IDs (radioid.net), the satellites' orbits
+(celestrak.org).
+
+AMBE+2 and IMBE are technologies of DVSI. No patent rights are granted here.
+
+BT-9000, RT-950 Pro, Radtel and the names of the digital modes belong to their owners. This project has no connection with them.

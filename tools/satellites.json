@@ -1,0 +1,23 @@
+{
+ "note": "Amateur satellites with FM or APRS. catalog: NORAD's number; Hz; tone and arm: CTCSS in tenths of a Hz. down/up: voice; aprs; other. Orbits: celestrak.org, tools/sats.py",
+ "satellites": [
+  {"name": "ISS", "catalog": 25544, "voice": [437800000, 145990000, 670], "aprs": [437825000, 437825000], "other": [145800000, 144490000]},
+  {"name": "SO-50", "catalog": 27607, "voice": [436795000, 145850000, 670, 744]},
+  {"name": "AO-91", "catalog": 43017, "voice": [145960000, 435250000]},
+  {"name": "AO-123", "catalog": 61781, "voice": [435400000, 145850000, 670]},
+  {"name": "PO-101", "catalog": 43678, "voice": [145900000, 437500000, 1413]},
+  {"name": "IO-86", "catalog": 40931, "voice": [435880000, 145880000, 885]},
+  {"name": "LilacSat-2", "catalog": 40908, "voice": [437200000, 144350000]},
+  {"name": "AO-27", "catalog": 22825, "voice": [436795000, 145850000]},
+  {"name": "SONATE-2", "catalog": 59112, "aprs": [145825000, 145825000]},
+  {"name": "TEVEL2-1", "catalog": 63217, "voice": [436400000, 145970000]},
+  {"name": "TEVEL2-2", "catalog": 63219, "voice": [436400000, 145970000]},
+  {"name": "TEVEL2-3", "catalog": 63218, "voice": [436400000, 145970000]},
+  {"name": "TEVEL2-4", "catalog": 63213, "voice": [436400000, 145970000]},
+  {"name": "TEVEL2-5", "catalog": 63214, "voice": [436400000, 145970000]},
+  {"name": "TEVEL2-6", "catalog": 63215, "voice": [436400000, 145970000]},
+  {"name": "TEVEL2-7", "catalog": 63238, "voice": [436400000, 145970000]},
+  {"name": "TEVEL2-8", "catalog": 63239, "voice": [436400000, 145970000]},
+  {"name": "TEVEL2-9", "catalog": 63237, "voice": [436400000, 145970000]}
+ ]
+}
