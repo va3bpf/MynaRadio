@@ -13,6 +13,7 @@
 #include "modes_rx.h"
 #include "modes_tx.h"
 #include "afsk.h"
+#include "miclevel.h"
 #include "ssb_tx.h"
 
 #define HEADERS 2
@@ -33,6 +34,7 @@ static TaskHandle_t handle;
 static uint32_t while_keys;
 static TickType_t last;                                      /* the talk's longest */
 static volatile bool hearing;
+static float spoke;                                          /* how loud the last talk's speech was */
 TX_ONLY static StackType_t stack[STACK];
 TX_ONLY static union { ambe_encoder dmr; uint64_t modes[1056]; uint8_t frame[PACKET_ROOM]; struct { uint8_t level[TX_RING], size[TX_RING / 32]; struct ssb_tx tx; } ssb; } encoder;       /* modes: modes_tx_size(), looked at when it begins */
 TX_ONLY static struct {
@@ -42,6 +44,7 @@ TX_ONLY static struct {
     volatile uint32_t put;
     uint32_t got, next, made;
     float middle;
+    struct miclevel level;
     float pulse[2 * PULSE_SPAN * PULSE_STEPS + 1];
     int8_t line[2 * SHAPE_SPAN + 1];                         /* symbols, the one that is made in the middle */
     float sine[64];                                          /* 125 Hz at 8 kHz */
@@ -96,20 +99,22 @@ static void made_up(int16_t *x) {
             for (int j = 0; j < 3; j++) { float o = (hz - f[j]) * (1 / 90.0f); a += 1 / (1 + o * o) / (float)(j + 1); }
             v += a * t.sine[(t.made * (uint32_t)k + (uint32_t)(k * k) * 3) % 64];
         }
-        x[i] = (int16_t)(v * 4500);
+        v *= 2250 * talk.gain;
+        x[i] = (int16_t)(v > 32767 ? 32767 : v < -32767 ? -32767 : v);
     }
 }
 
 /* ---- the encoder: a voice frame of 20 ms when there is one ---- */
 
-/* 20 ms of speech in t.pcm, if there are. */
-static bool speech(void) {
+/* 20 ms of speech in t.pcm, if there are; even: the microphone at an even level, for the vocoders. */
+static bool speech(bool even) {
     if (talk.from) { if (t.got >= t.put + (tx.gone * 5 / 24)) return false; t.got += AMBE_N; made_up(t.pcm); }
     else {
         if (t.put - t.got < AMBE_N) return false;
         if (t.put - t.got > HEARD - 160) t.got = t.put - AMBE_N;
         for (int i = 0; i < AMBE_N; i++) t.pcm[i] = t.heard[t.got++ % HEARD];
     }
+    if (even && talk.from != 1 && talk.from < 3) for (int i = 0; i < AMBE_N; i += MIC_PIECE) { miclevel_run(&t.level, t.pcm + i); spoke = t.level.speech; talk.level = t.level.gain; }
     float sum = 0;
     for (int i = 0; i < AMBE_N; i++) {
         float v = t.pcm[i];
@@ -132,7 +137,7 @@ static void keep(const uint8_t *f, int n, int part) {
 }
 static int frames;                                           /* in t.voice */
 static bool encode(void) {
-    if (!speech()) return false;
+    if (!speech(true)) return false;
     uint32_t c = REG(0xE0001004);
     bool ok = ambe_enc_frame(&encoder.dmr, t.pcm, t.voice[frames]);
     took(c);
@@ -220,7 +225,7 @@ static void talk_on(void) {
         if (send_on()) break;
         if (!clocked && tx.put - tx.gone > BEGUN && REG(0xE0001004) - tx.keyed >= WARM * 1000u * CPU_MHZ) { exciter_clock(true); clocked = true; }
         if (!ending && !held()) { ending = true; modes_tx_end(); }
-        if (modes_tx_hungry() && (ending || speech())) {
+        if (modes_tx_hungry() && (ending || speech(true))) {
             uint32_t c = REG(0xE0001004);
             modes_tx_speech(ending ? 0 : t.pcm);
             took(c);
@@ -258,7 +263,7 @@ static void talk_side(void) {
         if (!left) {
             if (tail == 2) { if (clocked) break; vTaskDelay(1); continue; }     /* a short press has not begun yet */
             if (tail || !held()) tail++;
-            if (tail) memset(t.pcm, 0, sizeof t.pcm); else if (!speech()) { vTaskDelay(1); continue; }
+            if (tail) memset(t.pcm, 0, sizeof t.pcm); else if (!speech(false)) { vTaskDelay(1); continue; }
             uint32_t c = REG(0xE0001004);
             if (tail < 2) ssb_tx_run(&encoder.ssb.tx, t.pcm, 1 - missing, step, level);      /* the first gets the rest out of the filters */
             else { memset(step, TX_OFF, sizeof step); memset(level, 0, sizeof level); memset(encoder.ssb.tx.size, 0, sizeof encoder.ssb.tx.size); }
@@ -376,7 +381,8 @@ bool talk_begin(uint32_t hz, uint32_t keys, uint32_t ms, int mode, uint32_t dhz)
     int chip = hz >= 300000000;
     talk.stop = false;
     talk.bursts = talk.frames = talk.starved = talk.lost = talk.longest = 0;
-    talk.rms = talk.peak = 0;
+    talk.rms = talk.peak = talk.level = 0;
+    miclevel_begin(&t.level, spoke);
     dsp.logged = 0;
     while_keys = keys;
     if (ms > TX_MOST - 2000) ms = TX_MOST - 2000;
