@@ -48,8 +48,11 @@ function patchFile(b) {
   if (b[n - 8] !== 0x15 || b.subarray(n - 7, n - 2).some(x => x)) return null;
   return [...b.subarray(n - 2)].map(x => x.toString(16).padStart(2, "0")).join("").toUpperCase();
 }
+const PATCH_AT = "https://github.com/pu2clr/SI4735/blob/master/src/patch_init.h";
+/* The same rows as C source, the way they are published: the numbers outside the comments. */
+const patchBytes = b => b[0] === 0x15 ? b : new Uint8Array([...new TextDecoder().decode(b).replace(/\/\*[^]*?\*\/|\/\/.*/g, "").matchAll(/\b0x([0-9a-f]{1,2})\b/gi)].map(m => parseInt(m[1], 16)));
 async function openPatch([f]) {
-  const b = new Uint8Array(await f.arrayBuffer()), name = patchFile(b);
+  const b = patchBytes(new Uint8Array(await f.arrayBuffer())), name = patchFile(b);
   if (!name) { toast(t("badFile", t("patchBad")), 8000); return; }
   await writeFiles(() => [...onRadio().filter(x => x.kind === "SSB" && x.name !== name).map(x => ({kind: "SSB", name: x.name, data: null})), {kind: "SSB", name, data: b}]);
 }
@@ -66,8 +69,8 @@ function broadcastPage(main) {
   const files = onRadio(), there = files?.find(f => f.kind === "SSB");
   main.append(titled("broadcast", add), el("p", {class: "note"}, t("broadcastText")),
     body.children.length ? el("div", {class: "card scroll"}, el("table", {class: "grid form"}, el("thead", {}, el("tr", {}, [t("number"), t("broadcastAt"), t("mode"), t("name"), ""].map(h => el("th", {}, h)))), body)) : el("div", {class: "card"}, el("div", {class: "empty"}, t("noneYet"))),
-    cardOf(t("patch"), paragraph(t("patchText")), paragraph(!files ? t("connectFirst") : there ? t("patchThere", there.name, dateOf(there.stamp)) : t("patchNone")),
-      files ? el("div", {class: "choices"}, opener(t("patchOpen"), ".bin", openPatch), there ? button(t("satsRemove"), "trash", () => writeFiles(() => [{kind: "SSB", name: there.name, data: null}]), "danger") : null) : null));
+    cardOf(t("patch"), paragraph(t("patchText")), el("p", {}, el("a", {href: PATCH_AT, target: "_blank", rel: "noopener noreferrer"}, t("patchGet"))), paragraph(!files ? t("connectFirst") : there ? t("patchThere", there.name, dateOf(there.stamp)) : t("patchNone")),
+      files ? el("div", {class: "choices"}, opener(t("patchOpen"), ".h,.bin", openPatch), there ? button(t("satsRemove"), "trash", () => writeFiles(() => [{kind: "SSB", name: there.name, data: null}]), "danger") : null) : null));
 }
 
 /* ---- the satellites: their file for the radio (src/services/orbit.h), the same as tools/sats.py makes ---- */
